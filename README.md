@@ -69,6 +69,13 @@ file, and so the slow, rate-limited step stays out of the loop being iterated on
 The saved inventory is sorted, so a re-fetch produces a diff only where GitHub
 actually changed.
 
+A request that fails in transit or with a 5xx status is retried twice, after 2 s
+and then 4 s; a 4xx is final, and a cancelled context stops the wait at once. One
+slow answer out of a few hundred no longer throws the whole read away.
+
+The private fork GitHub creates for a security advisory is never recorded: its
+name carries the advisory's identifier, and the inventory is published.
+
 ## What reconciliation does not catch
 
 The refusals above all fire on a rule being broken. A repository landing in an
