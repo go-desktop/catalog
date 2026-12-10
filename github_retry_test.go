@@ -209,6 +209,62 @@ func TestTransportErrorRetried(t *testing.T) {
 	}
 }
 
+// bigBody serves `[` + spaces + `]` of exactly n bytes, valid JSON.
+func bigBody(t *testing.T, n int, hits *int32) *httptest.Server {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		atomic.AddInt32(hits, 1)
+		w.Write([]byte("["))
+		w.Write([]byte(strings.Repeat(" ", n-2)))
+		w.Write([]byte("]"))
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+// A body of exactly maxPageBytes is read; one byte more is refused, finally.
+func TestBodyCeiling(t *testing.T) {
+	var okHits, hits int32
+	ok := bigBody(t, maxPageBytes, &okHits)
+	if got, err := (&Client{BaseURL: ok.URL}).Orgs(context.Background()); err != nil || len(got) != 0 {
+		t.Fatalf("body of maxPageBytes: orgs=%v err=%v, want success", got, err)
+	}
+	over := bigBody(t, maxPageBytes+1, &hits)
+	_, err := (&Client{BaseURL: over.URL}).Orgs(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "exceeds") || hits != 1 {
+		t.Errorf("err=%v hits=%d, want a final ceiling error after 1 request", err, hits)
+	}
+}
+
+// The wait budget is cumulative across pages: once spent, the last error is
+// returned without waiting.
+func TestWaitBudget(t *testing.T) {
+	takePauses()
+	srv, hits := limited(t, http.StatusTooManyRequests, "7", 99)
+	cl := &Client{BaseURL: srv.URL, WaitBudget: 10 * time.Second}
+	_, err := cl.Orgs(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "budget") || !strings.Contains(err.Error(), "429") {
+		t.Fatalf("err = %v, want the budget error wrapping the 429", err)
+	}
+	if p := takePauses(); len(p) != 1 || p[0] != 7*time.Second || *hits != 2 {
+		t.Errorf("pauses=%v hits=%d, want one 7s pause and 2 requests", p, *hits)
+	}
+	// The budget is per Client, not per page: 3 of the 10 s remain, a new page
+	// cannot wait 7 s, but exactly the remainder is allowed.
+	if cl.waited != 7*time.Second {
+		t.Errorf("waited = %v, want 7s", cl.waited)
+	}
+	if !cl.spend(3 * time.Second) {
+		t.Error("spending exactly the remainder must be allowed")
+	}
+	if cl.spend(time.Nanosecond) {
+		t.Error("spending past the budget must be refused")
+	}
+	if got := (&Client{}).budget(); got != defaultWaitBudget {
+		t.Errorf("default budget = %v, want %v", got, defaultWaitBudget)
+	}
+}
+
 // Malformed JSON is content, not transport: final after one request.
 func TestMalformedJSONFinal(t *testing.T) {
 	var hits int32
@@ -322,7 +378,7 @@ func TestGetRetryStopsOnCancel(t *testing.T) {
 	defer cancel()
 	time.AfterFunc(50*time.Millisecond, cancel)
 	start := time.Now()
-	if _, err := (&Client{BaseURL: srv.URL}).Orgs(ctx); err == nil {
+	if _, err := (&Client{BaseURL: srv.URL, WaitBudget: 2 * time.Hour}).Orgs(ctx); err == nil {
 		t.Fatal("want an error once cancelled")
 	}
 	if d := time.Since(start); d > 10*time.Second || *hits != 1 {
@@ -332,7 +388,7 @@ func TestGetRetryStopsOnCancel(t *testing.T) {
 	// Already cancelled when the failure arrives: no wait is even started.
 	done, stop := context.WithCancel(context.Background())
 	stop()
-	if _, err := (&Client{BaseURL: srv.URL}).Orgs(done); err == nil {
+	if _, err := (&Client{BaseURL: srv.URL, WaitBudget: 2 * time.Hour}).Orgs(done); err == nil {
 		t.Fatal("want an error on a cancelled context")
 	}
 }
