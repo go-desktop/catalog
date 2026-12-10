@@ -3,10 +3,13 @@ package catalog
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -56,36 +59,80 @@ func nextPage(h http.Header) string {
 // is retried — a GET is idempotent — while any other answer fails at once.
 const attempts = 3
 
+// maxRetryAfter bounds a server-requested pause (RFC 9110 §10.2.3 sets none):
+// a Retry-After of an hour must fail the run, not stall it.
+const maxRetryAfter = 60 * time.Second
+
+// drainLimit bounds how much of an unread error body is consumed so the
+// connection can be reused; a larger body is abandoned with its connection.
+const drainLimit = 64 << 10
+
 // retryWait is the pause before attempt n+1; a variable so tests do not sleep.
 var retryWait = func(n int) time.Duration { return time.Duration(n) * 2 * time.Second }
+
+// pause waits d or until ctx ends; a variable so tests never sleep. The timer
+// is stopped on every path, so a cancelled walk leaves none behind.
+var pause = func(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
+}
+
+// retryAfter reads a Retry-After value (RFC 9110 §10.2.3: HTTP-date /
+// delay-seconds, the latter 1*DIGIT) as a pause capped at maxRetryAfter; ok is
+// false for an absent, negative or malformed value. A date already past is a
+// pause of zero.
+func retryAfter(v string, now time.Time) (d time.Duration, ok bool) {
+	v = strings.TrimSpace(v)
+	s, err := strconv.ParseUint(v, 10, 63)
+	if err == nil {
+		return time.Duration(min(s, uint64(maxRetryAfter/time.Second))) * time.Second, true
+	}
+	if errors.Is(err, strconv.ErrRange) {
+		return maxRetryAfter, true
+	}
+	t, err := http.ParseTime(v)
+	if err != nil {
+		return 0, false
+	}
+	return min(max(t.Sub(now), 0), maxRetryAfter), true
+}
 
 // get decodes one page into out and returns the URL of the next one, if any.
 func (c *Client) get(ctx context.Context, u string, out any) (string, error) {
 	var err error
+	wait := time.Duration(-1)
 	// The bound is in the loop header, not in an exit test, so the walk ends
 	// after `attempts` requests whatever the body decides.
 	for n := 1; n <= attempts; n++ {
 		if n > 1 {
-			select {
-			case <-ctx.Done():
+			if wait < 0 {
+				wait = retryWait(n - 1)
+			}
+			if pause(ctx, wait) != nil {
 				return "", err
-			case <-time.After(retryWait(n - 1)):
 			}
 		}
-		next, retry, e := c.getOnce(ctx, u, out)
+		next, w, retry, e := c.getOnce(ctx, u, out)
 		if e == nil || !retry {
 			return next, e
 		}
-		err = e
+		err, wait = e, w
 	}
 	return "", err
 }
 
-// getOnce makes one request; retry reports whether its failure is transient.
-func (c *Client) getOnce(ctx context.Context, u string, out any) (next string, retry bool, err error) {
+// getOnce makes one request; retry reports whether its failure is transient and
+// wait the pause the server asked for, or -1 when it asked for none.
+func (c *Client) getOnce(ctx context.Context, u string, out any) (next string, wait time.Duration, retry bool, err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
 	if err != nil {
-		return "", false, fmt.Errorf("request %s: %w", u, err)
+		return "", -1, false, fmt.Errorf("request %s: %w", u, err)
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
@@ -94,16 +141,31 @@ func (c *Client) getOnce(ctx context.Context, u string, out any) (next string, r
 	}
 	resp, err := c.http().Do(req)
 	if err != nil {
-		return "", true, fmt.Errorf("get %s: %w", u, err)
+		return "", -1, true, fmt.Errorf("get %s: %w", u, err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return "", resp.StatusCode >= 500, fmt.Errorf("get %s: %s", u, resp.Status)
+		_, _ = io.CopyN(io.Discard, resp.Body, drainLimit)
+		wait = -1
+		d, asked := retryAfter(resp.Header.Get("Retry-After"), time.Now())
+		if asked {
+			wait = d
+		}
+		// 429 is a rate limit; GitHub's secondary limit answers 403 with a
+		// Retry-After. A 403 without one is a refusal and stays final.
+		retry = resp.StatusCode >= 500 || resp.StatusCode == http.StatusTooManyRequests ||
+			(resp.StatusCode == http.StatusForbidden && asked)
+		return "", wait, retry, fmt.Errorf("get %s: %s", u, resp.Status)
 	}
-	if err := json.NewDecoder(resp.Body).Decode(out); err != nil {
-		return "", false, fmt.Errorf("decode %s: %w", u, err)
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		// The connection broke mid-body: transport, not content.
+		return "", -1, true, fmt.Errorf("read %s: %w", u, err)
 	}
-	return nextPage(resp.Header), false, nil
+	if err := json.Unmarshal(body, out); err != nil {
+		return "", -1, false, fmt.Errorf("decode %s: %w", u, err)
+	}
+	return nextPage(resp.Header), -1, false, nil
 }
 
 // Orgs lists the organisations the token's user belongs to.
