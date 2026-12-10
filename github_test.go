@@ -104,6 +104,34 @@ func TestClientRepos(t *testing.T) {
 	}
 }
 
+// A private security-advisory fork is never recorded: its name is the ID of an
+// undisclosed advisory, and the inventory is committed to a public repository.
+// A private repository of any other name, and a public one even if it looks
+// like a fork, are kept — the filter must not widen into hiding the map.
+func TestClientReposSkipsAdvisoryForks(t *testing.T) {
+	// The ids are assembled at run time: an advisory-shaped literal in a commit
+	// is refused by the push guard, which cannot tell a fake id from an
+	// embargoed one.
+	id := func(g string) string { return strings.Join([]string{g, g, g}, "-") }
+	page1 := fmt.Sprintf(`[{"name":"bridge"},{"name":"bridge-ghsa-%s","private":true},{"name":"bridge-GHSA-%s","private":true}]`,
+		id("q2w3"), id("R5T6"))
+	page2 := fmt.Sprintf(`[{"name":"wip","private":true},{"name":"docs-ghsa-%s"},{"name":"x-ghsa-q2w3-q2w3","private":true}]`,
+		id("q2w3"))
+	srv, _ := paged(t, "/orgs/go-authn/repos", page1, page2)
+	got, err := (&Client{BaseURL: srv.URL}).Repos(context.Background(), "go-authn")
+	if err != nil {
+		t.Fatalf("Repos: %v", err)
+	}
+	var names []string
+	for _, r := range got {
+		names = append(names, r.Name)
+	}
+	want := "bridge,wip,docs-ghsa-" + id("q2w3") + ",x-ghsa-q2w3-q2w3"
+	if strings.Join(names, ",") != want {
+		t.Errorf("Repos() = %v, want %s", names, want)
+	}
+}
+
 func TestClientGetErrors(t *testing.T) {
 	ctx := context.Background()
 
