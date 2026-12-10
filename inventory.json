@@ -1451,6 +1451,14 @@
       "archived": false,
       "fork": false,
       "language": "HTML"
+    },
+    {
+      "org": "go-blas",
+      "name": "ozakimetal",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
     }
   ],
   "go-bootloaders": [
@@ -3894,6 +3902,14 @@
     },
     {
       "org": "go-fleettools",
+      "name": "offload",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-fleettools",
       "name": "prwait",
       "private": false,
       "archived": false,
@@ -5349,6 +5365,14 @@
     {
       "org": "go-macos",
       "name": "metal",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-macos",
+      "name": "metallib",
       "private": false,
       "archived": false,
       "fork": false,
@@ -15738,6 +15762,14 @@
     {
       "org": "go-tex",
       "name": "texmf",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-tex",
+      "name": "tfm",
       "private": false,
       "archived": false,
       "fork": false,
