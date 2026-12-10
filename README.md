@@ -75,7 +75,10 @@ read) or with a 5xx status is retried twice, after 2 s and then 4 s. A 429, or a
 way but waits as long as the header asks (seconds or an HTTP date, RFC 9110
 §10.2.3), at most 60 s. Any other 4xx, and malformed JSON, is final, and a
 cancelled context stops the wait at once. One slow answer out of a few hundred no
-longer throws the whole read away.
+longer throws the whole read away. All the waiting of one run is capped at 10
+minutes in total, after which the last error is returned, so a degraded server
+cannot stretch the walk to hours. A 200 body is read up to 32 MiB; a larger one
+is refused, and not retried.
 
 The private fork GitHub creates for a security advisory is never recorded: its
 name carries the advisory's identifier, and the inventory is published.

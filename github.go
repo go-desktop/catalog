@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -25,6 +26,13 @@ type Client struct {
 	Token   string       // a personal access token; required, the endpoints are authenticated
 	HTTP    *http.Client // defaults to a client with a timeout
 	Skip    Exclusions   // organisations to leave out of the inventory entirely
+
+	// WaitBudget caps the cumulative retry waiting of this Client; zero means
+	// defaultWaitBudget.
+	WaitBudget time.Duration
+
+	mu     sync.Mutex
+	waited time.Duration
 }
 
 func (c *Client) base() string {
@@ -66,6 +74,35 @@ const maxRetryAfter = 60 * time.Second
 // drainLimit bounds how much of an unread error body is consumed so the
 // connection can be reused; a larger body is abandoned with its connection.
 const drainLimit = 64 << 10
+
+// maxPageBytes is the largest 200 body read into memory: far above a page of
+// 100 repositories (a few hundred KiB), so only a hostile or broken server
+// reaches it. Exceeding it is a final error, never retried.
+const maxPageBytes = 32 << 20
+
+// defaultWaitBudget bounds the total time one Client spends waiting between
+// attempts across the whole walk. maxRetryAfter limits one page; without this a
+// degraded server could stretch ~370 pages to hours.
+const defaultWaitBudget = 10 * time.Minute
+
+func (c *Client) budget() time.Duration {
+	if c.WaitBudget > 0 {
+		return c.WaitBudget
+	}
+	return defaultWaitBudget
+}
+
+// spend reserves d of the wait budget, reporting false (and reserving nothing)
+// when it would exceed it.
+func (c *Client) spend(d time.Duration) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.waited+d > c.budget() {
+		return false
+	}
+	c.waited += d
+	return true
+}
 
 // retryWait is the pause before attempt n+1; a variable so tests do not sleep.
 var retryWait = func(n int) time.Duration { return time.Duration(n) * 2 * time.Second }
@@ -114,6 +151,9 @@ func (c *Client) get(ctx context.Context, u string, out any) (string, error) {
 			if wait < 0 {
 				wait = retryWait(n - 1)
 			}
+			if !c.spend(wait) {
+				return "", fmt.Errorf("wait budget of %v spent: %w", c.budget(), err)
+			}
 			if pause(ctx, wait) != nil {
 				return "", err
 			}
@@ -157,10 +197,14 @@ func (c *Client) getOnce(ctx context.Context, u string, out any) (next string, w
 			(resp.StatusCode == http.StatusForbidden && asked)
 		return "", wait, retry, fmt.Errorf("get %s: %s", u, resp.Status)
 	}
-	body, err := io.ReadAll(resp.Body)
+	// One byte past the ceiling tells "exactly maxPageBytes" from "more".
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxPageBytes+1))
 	if err != nil {
 		// The connection broke mid-body: transport, not content.
 		return "", -1, true, fmt.Errorf("read %s: %w", u, err)
+	}
+	if len(body) > maxPageBytes {
+		return "", -1, false, fmt.Errorf("get %s: body exceeds %d bytes", u, maxPageBytes)
 	}
 	if err := json.Unmarshal(body, out); err != nil {
 		return "", -1, false, fmt.Errorf("decode %s: %w", u, err)
