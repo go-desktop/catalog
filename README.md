@@ -69,9 +69,13 @@ file, and so the slow, rate-limited step stays out of the loop being iterated on
 The saved inventory is sorted, so a re-fetch produces a diff only where GitHub
 actually changed.
 
-A request that fails in transit or with a 5xx status is retried twice, after 2 s
-and then 4 s; a 4xx is final, and a cancelled context stops the wait at once. One
-slow answer out of a few hundred no longer throws the whole read away.
+A request that fails in transit (including a connection reset while the body is
+read) or with a 5xx status is retried twice, after 2 s and then 4 s. A 429, or a
+403 carrying `Retry-After` (GitHub's secondary rate limit), is retried the same
+way but waits as long as the header asks (seconds or an HTTP date, RFC 9110
+§10.2.3), at most 60 s. Any other 4xx, and malformed JSON, is final, and a
+cancelled context stops the wait at once. One slow answer out of a few hundred no
+longer throws the whole read away.
 
 The private fork GitHub creates for a security advisory is never recorded: its
 name carries the advisory's identifier, and the inventory is published.
