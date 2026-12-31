@@ -52,7 +52,7 @@
         },
         {
           "org": "go-openbsd",
-          "role": "OpenBSD's kernel interfaces in pure Go, over ioctl and the route socket: network interfaces, addresses and routes."
+          "role": "OpenBSD's kernel interfaces in pure Go, over ioctl and the route socket: network interfaces, addresses and routes, pf anchors, and the peers of a WireGuard interface."
         },
         {
           "org": "go-authn",
@@ -442,7 +442,7 @@
         },
         {
           "org": "cloud-boot",
-          "role": "Booting the machine: a TamaGo UEFI payload, a pure-UEFI loader that finds the distro kernel at runtime, a unified kernel image, an init, kernels, ISOs, a virtio-net driver, SEV-SNP attestation, and Windows boot-manager test infrastructure. Then its first boot: a pure-Go guest agent meant to replace cloud-init, which supports OpenBSD today, the builder of an OpenBSD cloud image that contains it, and a bounded HCL2 evaluator. Two of its repositories are neither bootloader nor kernel but the TinyGo runtime files without which GOARCH=riscv64 and GOARCH=loong64 cannot produce a baremetal UEFI binary at all — the prerequisite, kept where it is needed rather than waited on upstream."
+          "role": "Booting the machine: a TamaGo UEFI payload, a pure-UEFI loader that finds the distro kernel at runtime, a unified kernel image, an init, kernels, ISOs, a virtio-net driver, SEV-SNP attestation, and Windows boot-manager test infrastructure. Then its first boot: a pure-Go guest agent meant to replace cloud-init, which supports OpenBSD today, and a bounded HCL2 evaluator. Two of its repositories are neither bootloader nor kernel but the TinyGo runtime files without which GOARCH=riscv64 and GOARCH=loong64 cannot produce a baremetal UEFI binary at all — the prerequisite, kept where it is needed rather than waited on upstream."
         },
         {
           "org": "nano-container-linux",
@@ -520,7 +520,7 @@
         },
         {
           "org": "cloud-pool-managers",
-          "role": "VM pool management, and the GARM providers that run ephemeral CI runners on it: OpenStack instances, and macOS as Tart VMs over SSH."
+          "role": "VM pool management; and, separately, the GARM providers that run ephemeral CI runners, on OpenStack instances or as macOS Tart VMs over SSH."
         },
         {
           "org": "claimward",
