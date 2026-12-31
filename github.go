@@ -236,17 +236,16 @@ func (c *Client) Orgs(ctx context.Context) ([]string, error) {
 	return out, nil
 }
 
-// advisoryFork matches the temporary private fork GitHub creates for a draft
-// security advisory: `<repo>-ghsa-<id>`, the id being three dash-separated
-// groups of four characters. Its name IS the advisory ID,
-// so writing it to the public inventory would announce an undisclosed
-// vulnerability (2026-12-10: two such forks of go-authn/bridge appeared).
-var advisoryFork = regexp.MustCompile(`(?i)-ghsa(-[0-9a-z]{4}){3}$`)
-
-// Repos lists every repository of org the token can see, public and private
-// alike. Private ones are kept in the inventory and dropped at count time, so
-// that a private repository is visibly excluded rather than merely absent —
-// except a private security-advisory fork, which is never recorded at all.
+// Repos lists the public repositories of org.
+//
+// A private one is dropped here, whatever its name: the inventory is committed
+// to a public repository, so recording it would publish the name — and the
+// private fork GitHub creates for a draft security advisory carries the
+// advisory's identifier in its name. ReadInventory refuses an inventory that
+// holds one all the same.
+//
+// The listing still asks for every type rather than type=public: an "internal"
+// repository is not public either, and GitHub reports it with private set.
 func (c *Client) Repos(ctx context.Context, org string) ([]Repo, error) {
 	u := fmt.Sprintf("%s/orgs/%s/repos?per_page=100&type=all", c.base(), url.PathEscape(org))
 	var out []Repo
@@ -263,11 +262,11 @@ func (c *Client) Repos(ctx context.Context, org string) ([]Repo, error) {
 			return nil, err
 		}
 		for _, r := range page {
-			if r.Private && advisoryFork.MatchString(r.Name) {
+			if r.Private {
 				continue
 			}
 			out = append(out, Repo{
-				Org: org, Name: r.Name, Private: r.Private,
+				Org: org, Name: r.Name,
 				Archived: r.Archived, Fork: r.Fork, Language: r.Language,
 			})
 		}

@@ -88,27 +88,26 @@ func TestClientRepos(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Repos: %v", err)
 	}
-	if len(got) != 3 {
-		t.Fatalf("Repos() returned %d repos, want 3", len(got))
+	if len(got) != 2 {
+		t.Fatalf("Repos() returned %d repos, want the 2 public ones", len(got))
 	}
-	// Private repositories are kept and dropped at count time, so that an
-	// exclusion is visible in the inventory rather than an absence.
-	if !got[1].Private || got[1].Org != "go-widgets" {
-		t.Errorf("second repo = %+v, want the private one, stamped with its org", got[1])
+	if got[1].Name != "old" || got[1].Org != "go-widgets" {
+		t.Errorf("second repo = %+v, want go-widgets/old, stamped with its org", got[1])
 	}
-	if !got[2].Archived || !got[2].Fork {
-		t.Errorf("third repo = %+v, want archived and forked flags preserved", got[2])
+	if !got[1].Archived || !got[1].Fork {
+		t.Errorf("second repo = %+v, want archived and forked flags preserved", got[1])
 	}
 	if got[0].Language != "Go" {
 		t.Errorf("language = %q, want Go", got[0].Language)
 	}
 }
 
-// A private security-advisory fork is never recorded: its name is the ID of an
-// undisclosed advisory, and the inventory is committed to a public repository.
-// A private repository of any other name, and a public one even if it looks
-// like a fork, are kept — the filter must not widen into hiding the map.
-func TestClientReposSkipsAdvisoryForks(t *testing.T) {
+// No private repository is recorded, on any page and whatever its name: the
+// inventory is committed to a public repository. That covers the fork GitHub
+// creates for an undisclosed advisory, whose name is the advisory's ID. A public
+// repository is kept even if it is named like one — the filter must not widen
+// into hiding the map.
+func TestClientReposSkipsPrivate(t *testing.T) {
 	// The ids are assembled at run time: an advisory-shaped literal in a commit
 	// is refused by the push guard, which cannot tell a fake id from an
 	// embargoed one.
@@ -126,7 +125,7 @@ func TestClientReposSkipsAdvisoryForks(t *testing.T) {
 	for _, r := range got {
 		names = append(names, r.Name)
 	}
-	want := "bridge,wip,docs-ghsa-" + id("q2w3") + ",x-ghsa-q2w3-q2w3"
+	want := "bridge,docs-ghsa-" + id("q2w3")
 	if strings.Join(names, ",") != want {
 		t.Errorf("Repos() = %v, want %s", names, want)
 	}

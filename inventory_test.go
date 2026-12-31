@@ -81,3 +81,34 @@ func TestReadInventoryFailures(t *testing.T) {
 		t.Errorf("ReadInventory(empty) = %v, want an 'is empty' error", err)
 	}
 }
+
+// The inventory is published, so one that records a private repository is
+// refused, and the refusal — printed in a public CI log — does not name it.
+func TestReadInventoryRefusesPrivate(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "inventory.json")
+	if err := WriteInventory(path, Inventory{
+		"zeta":  {{Org: "zeta", Name: "hidden-z", Private: true}},
+		"alpha": {{Org: "alpha", Name: "x"}, {Org: "alpha", Name: "hidden-a", Private: true}, {Org: "alpha", Name: "hidden-b", Private: true}},
+		"open":  {{Org: "open", Name: "y"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	inv, err := ReadInventory(path)
+	if err == nil {
+		t.Fatalf("ReadInventory = %v, want a refusal", inv)
+	}
+	if !strings.Contains(err.Error(), "alpha (2), zeta (1)") {
+		t.Errorf("error = %q, want the count of each organisation", err)
+	}
+	if strings.Contains(err.Error(), "hidden") {
+		t.Errorf("error = %q names a private repository", err)
+	}
+}
+
+// The committed inventory itself, so a private name fails the tests as well as
+// the check.
+func TestCommittedInventoryIsPublic(t *testing.T) {
+	if _, err := ReadInventory("inventory.json"); err != nil {
+		t.Error(err)
+	}
+}
