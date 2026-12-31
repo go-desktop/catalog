@@ -7,55 +7,6 @@
       "archived": false,
       "fork": false,
       "language": "JavaScript"
-    },
-    {
-      "org": "apple-vz",
-      "name": "ext4",
-      "private": true,
-      "archived": true,
-      "fork": false
-    },
-    {
-      "org": "apple-vz",
-      "name": "grpc-ssh-transport",
-      "private": true,
-      "archived": true,
-      "fork": false
-    },
-    {
-      "org": "apple-vz",
-      "name": "terraform-provider-vzd",
-      "private": true,
-      "archived": true,
-      "fork": false
-    },
-    {
-      "org": "apple-vz",
-      "name": "vzc",
-      "private": true,
-      "archived": true,
-      "fork": false
-    },
-    {
-      "org": "apple-vz",
-      "name": "vzd",
-      "private": true,
-      "archived": true,
-      "fork": false
-    },
-    {
-      "org": "apple-vz",
-      "name": "vzd-proto",
-      "private": true,
-      "archived": true,
-      "fork": false
-    },
-    {
-      "org": "apple-vz",
-      "name": "vzui",
-      "private": true,
-      "archived": true,
-      "fork": false
     }
   ],
   "claimward": [
@@ -385,22 +336,6 @@
       "archived": false,
       "fork": false,
       "language": "HTML"
-    },
-    {
-      "org": "deskplan",
-      "name": "macos",
-      "private": true,
-      "archived": false,
-      "fork": false,
-      "language": "Swift"
-    },
-    {
-      "org": "deskplan",
-      "name": "web",
-      "private": true,
-      "archived": false,
-      "fork": false,
-      "language": "Go"
     }
   ],
   "go-agentsync": [
@@ -1099,14 +1034,6 @@
       "org": "go-authn",
       "name": "sdcreds",
       "private": false,
-      "archived": false,
-      "fork": false,
-      "language": "Go"
-    },
-    {
-      "org": "go-authn",
-      "name": "sdcreds-kernlab",
-      "private": true,
       "archived": false,
       "fork": false,
       "language": "Go"
@@ -15593,14 +15520,6 @@
       "archived": false,
       "fork": false,
       "language": "HTML"
-    },
-    {
-      "org": "go-slurmstack",
-      "name": "slurmstack",
-      "private": true,
-      "archived": false,
-      "fork": false,
-      "language": "Go"
     }
   ],
   "go-sparse": [
@@ -15904,14 +15823,6 @@
       "org": "go-tex",
       "name": "math",
       "private": false,
-      "archived": false,
-      "fork": false,
-      "language": "Go"
-    },
-    {
-      "org": "go-tex",
-      "name": "measure",
-      "private": true,
       "archived": false,
       "fork": false,
       "language": "Go"
@@ -16342,13 +16253,6 @@
       "org": "go-vcs",
       "name": "agentd-bench-data",
       "private": false,
-      "archived": false,
-      "fork": false
-    },
-    {
-      "org": "go-vcs",
-      "name": "agentd-bench-fixture",
-      "private": true,
       "archived": false,
       "fork": false
     },

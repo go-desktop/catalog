@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"strings"
 )
 
 // The inventory is stored sorted so that a regeneration produces a diff only
@@ -56,6 +57,11 @@ func WriteInventory(path string, inv Inventory) error {
 // An empty file is rejected rather than accepted as "an ecosystem of nothing":
 // a truncated or half-written inventory would otherwise regenerate the map into
 // a blank page without failing.
+//
+// An inventory holding a private repository is rejected too, because the file is
+// published. `catalog check` reads it through here, so CI fails on one that was
+// written by an older build or by hand. The error counts them per organisation
+// and names none: the CI log is public as well.
 func ReadInventory(path string) (Inventory, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -68,5 +74,28 @@ func ReadInventory(path string) (Inventory, error) {
 	if len(inv) == 0 {
 		return nil, fmt.Errorf("inventory %s is empty", path)
 	}
+	if held := inv.private(); len(held) > 0 {
+		return nil, fmt.Errorf("inventory %s records private repositories, and it is published: %s — run catalog fetch again",
+			path, strings.Join(held, ", "))
+	}
 	return inv, nil
+}
+
+// private counts the private repositories of each organisation holding any, as
+// sorted "org (n)" entries.
+func (inv Inventory) private() []string {
+	var out []string
+	for org, repos := range inv {
+		n := 0
+		for _, r := range repos {
+			if r.Private {
+				n++
+			}
+		}
+		if n > 0 {
+			out = append(out, fmt.Sprintf("%s (%d)", org, n))
+		}
+	}
+	sort.Strings(out)
+	return out
 }

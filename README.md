@@ -80,8 +80,11 @@ minutes in total, after which the last error is returned, so a degraded server
 cannot stretch the walk to hours. A 200 body is read up to 32 MiB; a larger one
 is refused, and not retried.
 
-The private fork GitHub creates for a security advisory is never recorded: its
-name carries the advisory's identifier, and the inventory is published.
+Only public repositories are recorded. The inventory is published, so listing a
+private one would publish its name, and the private fork GitHub creates for a
+security advisory carries the advisory's identifier in its name. `check`,
+`generate` and `drift` refuse an inventory that holds a private repository, with
+a count per organisation and no name. Fetch it again to fix it.
 
 ## What reconciliation does not catch
 
