@@ -58,24 +58,6 @@
       "fork": false
     }
   ],
-  "ccdps": [
-    {
-      "org": "ccdps",
-      "name": "brand",
-      "private": false,
-      "archived": false,
-      "fork": false,
-      "language": "Go"
-    },
-    {
-      "org": "ccdps",
-      "name": "www",
-      "private": false,
-      "archived": false,
-      "fork": false,
-      "language": "HTML"
-    }
-  ],
   "claimward": [
     {
       "org": "claimward",
@@ -191,6 +173,22 @@
     },
     {
       "org": "cloud-boot",
+      "name": "guest-init",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "cloud-boot",
+      "name": "hcl2eval",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "cloud-boot",
       "name": "init",
       "private": false,
       "archived": false,
@@ -219,6 +217,13 @@
       "archived": false,
       "fork": false,
       "language": "Go"
+    },
+    {
+      "org": "cloud-boot",
+      "name": "obimage",
+      "private": false,
+      "archived": false,
+      "fork": false
     },
     {
       "org": "cloud-boot",
@@ -320,6 +325,14 @@
       "private": false,
       "archived": false,
       "fork": true,
+      "language": "Go"
+    },
+    {
+      "org": "cloud-pool-managers",
+      "name": "garm-provider-tart",
+      "private": false,
+      "archived": false,
+      "fork": false,
       "language": "Go"
     },
     {
@@ -934,6 +947,13 @@
     },
     {
       "org": "go-authn",
+      "name": "fidobroker",
+      "private": false,
+      "archived": false,
+      "fork": false
+    },
+    {
+      "org": "go-authn",
       "name": "go-authn.github.io",
       "private": false,
       "archived": false,
@@ -1019,6 +1039,13 @@
       "archived": false,
       "fork": false,
       "language": "Go"
+    },
+    {
+      "org": "go-authn",
+      "name": "ownerlisten",
+      "private": false,
+      "archived": false,
+      "fork": false
     },
     {
       "org": "go-authn",
@@ -1588,7 +1615,7 @@
       "private": false,
       "archived": false,
       "fork": false,
-      "language": "CSS"
+      "language": "Go"
     },
     {
       "org": "go-coff",
@@ -2036,7 +2063,8 @@
       "name": "docs",
       "private": false,
       "archived": false,
-      "fork": false
+      "fork": false,
+      "language": "HTML"
     },
     {
       "org": "go-compressions",
@@ -2104,6 +2132,14 @@
     },
     {
       "org": "go-compressions",
+      "name": "simsolid",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-compressions",
       "name": "skein",
       "private": false,
       "archived": false,
@@ -2117,6 +2153,13 @@
       "archived": false,
       "fork": false,
       "language": "Go"
+    },
+    {
+      "org": "go-compressions",
+      "name": "zstd",
+      "private": false,
+      "archived": false,
+      "fork": false
     }
   ],
   "go-control": [
@@ -2373,6 +2416,14 @@
     {
       "org": "go-deltasync",
       "name": "rdiff",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-deltasync",
+      "name": "seqdiff",
       "private": false,
       "archived": false,
       "fork": false,
@@ -2877,11 +2928,27 @@
     },
     {
       "org": "go-encryptions",
+      "name": "aeskeys",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-encryptions",
       "name": "argon2",
       "private": false,
       "archived": false,
       "fork": false,
       "language": "Assembly"
+    },
+    {
+      "org": "go-encryptions",
+      "name": "blocktest",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
     },
     {
       "org": "go-encryptions",
@@ -2916,6 +2983,14 @@
     },
     {
       "org": "go-encryptions",
+      "name": "cms",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-encryptions",
       "name": "ctr",
       "private": false,
       "archived": false,
@@ -2931,11 +3006,27 @@
     },
     {
       "org": "go-encryptions",
+      "name": "genbotan",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-encryptions",
       "name": "go-encryptions.github.io",
       "private": false,
       "archived": false,
       "fork": false,
       "language": "HTML"
+    },
+    {
+      "org": "go-encryptions",
+      "name": "gostpi",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
     },
     {
       "org": "go-encryptions",
@@ -5222,7 +5313,23 @@
     },
     {
       "org": "go-macos",
+      "name": "apppkg",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-macos",
       "name": "audiotoolbox",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-macos",
+      "name": "authorization",
       "private": false,
       "archived": false,
       "fork": false,
@@ -5396,6 +5503,22 @@
     },
     {
       "org": "go-macos",
+      "name": "notch",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-macos",
+      "name": "notchd",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-macos",
       "name": "notify",
       "private": false,
       "archived": false,
@@ -5445,6 +5568,14 @@
     {
       "org": "go-macos",
       "name": "statusitem",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-macos",
+      "name": "tartrunner",
       "private": false,
       "archived": false,
       "fork": false,
@@ -5590,11 +5721,27 @@
     },
     {
       "org": "go-mswin",
+      "name": "fido",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-mswin",
       "name": "go-mswin.github.io",
       "private": false,
       "archived": false,
       "fork": false,
       "language": "HTML"
+    },
+    {
+      "org": "go-mswin",
+      "name": "regf",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
     },
     {
       "org": "go-mswin",
@@ -5607,6 +5754,14 @@
     {
       "org": "go-mswin",
       "name": "sessionwatch",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-mswin",
+      "name": "svc",
       "private": false,
       "archived": false,
       "fork": false,
@@ -6141,6 +6296,16 @@
     {
       "org": "go-ooxml",
       "name": "opc",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    }
+  ],
+  "go-openbsd": [
+    {
+      "org": "go-openbsd",
+      "name": "kernel",
       "private": false,
       "archived": false,
       "fork": false,
@@ -7066,6 +7231,14 @@
     {
       "org": "go-richdoc",
       "name": "mobi",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-richdoc",
+      "name": "msbinary",
       "private": false,
       "archived": false,
       "fork": false,
@@ -15709,7 +15882,7 @@
       "private": false,
       "archived": false,
       "fork": false,
-      "language": "CSS"
+      "language": "Go"
     },
     {
       "org": "go-tex",
@@ -16322,7 +16495,7 @@
       "private": false,
       "archived": false,
       "fork": false,
-      "language": "Go"
+      "language": "Assembly"
     },
     {
       "org": "go-videodsp",
@@ -16522,6 +16695,14 @@
     },
     {
       "org": "go-volumes",
+      "name": "disklabel",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-volumes",
       "name": "docs",
       "private": false,
       "archived": false,
@@ -16712,6 +16893,14 @@
       "private": false,
       "archived": false,
       "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-wasmcontainers",
+      "name": "wazero",
+      "private": false,
+      "archived": false,
+      "fork": true,
       "language": "Go"
     }
   ],
@@ -16927,6 +17116,22 @@
     {
       "org": "go-widgets",
       "name": "mvvmtk",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-widgets",
+      "name": "notch",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-widgets",
+      "name": "notchterm",
       "private": false,
       "archived": false,
       "fork": false,
@@ -17286,6 +17491,21 @@
       "archived": false,
       "fork": false,
       "language": "Go"
+    },
+    {
+      "org": "go-zpkg",
+      "name": "seed",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-zpkg",
+      "name": "sources",
+      "private": false,
+      "archived": false,
+      "fork": false
     },
     {
       "org": "go-zpkg",
