@@ -5840,6 +5840,48 @@
       "language": "HTML"
     }
   ],
+  "go-net-dns": [
+    {
+      "org": "go-net-dns",
+      "name": ".github",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "JavaScript"
+    },
+    {
+      "org": "go-net-dns",
+      "name": "dnsctl",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-net-dns",
+      "name": "dnsd",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-net-dns",
+      "name": "dnsname",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    },
+    {
+      "org": "go-net-dns",
+      "name": "libdnsd",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "Go"
+    }
+  ],
   "go-net-health": [
     {
       "org": "go-net-health",
@@ -17534,34 +17576,10 @@
     },
     {
       "org": "nano-container-linux",
-      "name": "dnsctl",
-      "private": false,
-      "archived": false,
-      "fork": false,
-      "language": "Go"
-    },
-    {
-      "org": "nano-container-linux",
-      "name": "dnsd",
-      "private": false,
-      "archived": false,
-      "fork": false,
-      "language": "Go"
-    },
-    {
-      "org": "nano-container-linux",
       "name": "docs",
       "private": false,
       "archived": false,
       "fork": false
-    },
-    {
-      "org": "nano-container-linux",
-      "name": "libdnsd",
-      "private": false,
-      "archived": false,
-      "fork": false,
-      "language": "Go"
     },
     {
       "org": "nano-container-linux",

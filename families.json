@@ -446,7 +446,7 @@
         },
         {
           "org": "nano-container-linux",
-          "role": "A minimal container host — OCI initrd and PXE boot, a DNS daemon, an OpenPubKey agent."
+          "role": "A minimal container host — OCI initrd and PXE boot, an OpenPubKey agent."
         },
         {
           "org": "go-redfish",
@@ -513,6 +513,10 @@
         {
           "org": "go-net-dhcp",
           "role": "A dependency-free DHCPv4 server library."
+        },
+        {
+          "org": "go-net-dns",
+          "role": "DNS: a server configured in HCL, its command-line client and the library they share, and a library that validates and normalises host and service names per the RFCs."
         },
         {
           "org": "go-net-health",
