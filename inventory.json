@@ -5875,6 +5875,21 @@
     },
     {
       "org": "go-net-dns",
+      "name": "docs",
+      "private": false,
+      "archived": false,
+      "fork": false
+    },
+    {
+      "org": "go-net-dns",
+      "name": "go-net-dns.github.io",
+      "private": false,
+      "archived": false,
+      "fork": false,
+      "language": "HTML"
+    },
+    {
+      "org": "go-net-dns",
       "name": "libdnsd",
       "private": false,
       "archived": false,
